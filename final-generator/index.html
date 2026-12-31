@@ -55,7 +55,7 @@ textarea{min-height:72px;resize:vertical}
 .result .badge{font-size:14px;color:var(--taupe)}
 .result h2{font-size:clamp(36px,6vw,46px)}
 .result .sub{font:italic 300 22px 'Cormorant Garamond',Georgia,serif;color:var(--ivy)}
-.rose{display:block;margin:18px auto 4px}
+#compass-slot{margin:22px 0 10px}
 .dir{font-size:28px;color:var(--ivy)}
 .elem{font-size:14px;color:var(--taupe)}
 .block{text-align:left;margin-top:26px}
@@ -232,6 +232,7 @@ summary{cursor:pointer;min-height:32px}
   <p class="scope">An educational tool for wellness practitioners. It is not medical advice, a diagnosis or a treatment plan. Work within your scope, and refer out when in doubt.</p>
 </main>
 
+<script src="compass.js"></script>
 <script>
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -309,13 +310,6 @@ async function generate() {
 }
 $('#go').addEventListener('click', generate);
 
-function compass(dir) {
-  const points = { Connect: [60, 14], Shine: [106, 60], Nourish: [60, 106], Release: [14, 60], Expand: [60, 60] };
-  return `<svg class="rose" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Compass: ${esc(dir)}">
-    <circle cx="60" cy="60" r="46" fill="none" stroke="#2F4A38"/><path d="M60 14L67 53 106 60 67 67 60 106 53 67 14 60 53 53Z" fill="none" stroke="#2F4A38"/>
-    ${Object.entries(points).map(([d, [x, y]]) => `<circle cx="${x}" cy="${y}" r="${d === dir ? 10 : 4}" fill="${d === dir ? '#601010' : '#D9C7A1'}"/>`).join('')}</svg>`;
-}
-
 function render(f) {
   const list = (tag, items) => `<${tag}>${items.map(i => `<li>${esc(i)}</li>`).join('')}</${tag}>`;
   const block = (title, inner) => `<div class="block"><h3>${title}</h3>${inner}</div>`;
@@ -328,7 +322,7 @@ function render(f) {
 
   $('#result').innerHTML = `<article class="card result">
       <p class="badge sc">${esc(f.formatLabel)}</p><h2>${esc(f.name)}</h2><p class="sub">${esc(f.subtitle)}</p>
-      ${compass(f.direction)}
+      <div id="compass-slot"></div>
       <div class="dir sc">${esc(f.direction)}</div><div class="elem">${esc(f.element)}</div>
       <p>${esc(f.directionWhy)}</p>
       ${block('What was read', `<p>${esc(f.reading)}</p>`)}
@@ -345,6 +339,7 @@ function render(f) {
     </article>
     <div class="nav"><button type="button" class="btn ghost" id="revise">Change answers</button><button type="button" class="btn ghost" onclick="window.print()">Print</button><button type="button" class="btn main" onclick="location.reload()">New client</button></div>`;
 
+  GBHerbalCompass.mount($('#compass-slot'), f.direction);
   $$('[data-step]').forEach(s => s.hidden = true);
   $('#steps').hidden = true;
   $('#result').hidden = false;
