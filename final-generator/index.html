@@ -2,959 +2,357 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sacred Alchemist — Formula Generator</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sacred Alchemist · Formula Partner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=IM+Fell+English&family=IM+Fell+English+SC&family=Jost:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --gold: #C9A84C;
-    --gold-light: #E8D5A3;
-    --gold-pale: #F7F0E0;
-    --ink: #1C1A16;
-    --ink-mid: #3D3A30;
-    --ink-soft: #7A7567;
-    --cream: #FAF6EE;
-    --cream-dark: #F0E9D8;
-    --sage: #7A8C6E;
-    --rose: #C4867A;
-    --border: rgba(201,168,76,0.25);
-    --border-strong: rgba(201,168,76,0.5);
-  }
+:root{--oxblood:#601010;--ivy:#2F4A38;--midnight:#101713;--gold:#BB9E51;--ivory:#F5F1EA;--sand:#D9C7A1;--pale:#EFE6D6;--brown:#3A332F;--taupe:#6E625A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ivory);color:var(--brown);font:400 16px/1.6 Jost,system-ui,sans-serif;font-variant-numeric:lining-nums}
+h1,h2,h3{font-family:'IM Fell English',Georgia,serif;font-weight:400;line-height:1.2}
+.sc{font-family:'IM Fell English SC',Georgia,serif;letter-spacing:.08em}
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+/* Faint engravings, tinted with brand colors */
+.herb{position:absolute;pointer-events:none;background:var(--ivy);-webkit-mask:var(--art) center/contain no-repeat;mask:var(--art) center/contain no-repeat}
+.side{position:fixed;width:min(26vw,380px);height:70vh;opacity:.11;z-index:0}
+.side.l{left:-40px;bottom:-30px;transform:rotate(7deg)}
+.side.r{right:-40px;top:14vh;transform:rotate(-7deg)}
+header{position:relative;overflow:hidden;background:var(--midnight);color:var(--ivory);text-align:center;padding:52px 20px 46px;border-bottom:3px solid var(--gold)}
+header .herb{background:var(--gold);opacity:.32;width:230px;height:320px;top:-20px}
+header .a{left:2vw;transform:rotate(-12deg)}
+header .b{right:2vw;transform:rotate(12deg)}
+header>*:not(.herb){position:relative}
+header .eyebrow{color:var(--gold);font-size:14px}
+header h1{font-size:clamp(40px,6vw,56px);margin:8px 0}
+header p.tag{font:italic 300 22px 'Cormorant Garamond',Georgia,serif;color:var(--pale)}
 
-  body {
-    font-family: 'Jost', sans-serif;
-    background: var(--cream);
-    color: var(--ink);
-    min-height: 100vh;
-    font-weight: 300;
-  }
+main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:28px 18px 60px}
+.steps{display:flex;gap:6px;margin-bottom:18px}
+.steps span{flex:1;text-align:center;font-size:14px;color:var(--taupe);padding-bottom:7px;border-bottom:2px solid var(--sand)}
+.steps span.on{color:var(--oxblood);border-color:var(--oxblood);font-weight:500}
+.card{background:var(--pale);border:1px solid var(--sand);outline:1px solid var(--sand);outline-offset:-7px;border-radius:4px;padding:34px 30px;margin-bottom:18px}
+h2{color:var(--oxblood);font-size:32px;margin-bottom:4px}
+.lede{font:300 22px/1.4 'Cormorant Garamond',Georgia,serif;color:var(--ivy);margin-bottom:22px}
+fieldset{border:0;margin:0 0 22px}
+legend,.q{font-weight:500;color:var(--ivy);margin-bottom:8px;display:block}
+.hint{font-size:14px;color:var(--taupe);margin:-4px 0 8px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font:400 15px Jost,sans-serif;min-height:44px;padding:8px 16px;border-radius:24px;border:1px solid var(--sand);background:var(--ivory);color:var(--brown);cursor:pointer}
+.pill:hover{border-color:var(--ivy)}
+.pill[aria-pressed=true]{background:var(--ivy);border-color:var(--ivy);color:var(--ivory)}
+textarea,input[type=text],input[type=password]{width:100%;font:400 16px Jost,sans-serif;color:var(--brown);background:var(--ivory);border:1px solid var(--sand);border-radius:4px;padding:12px}
+textarea{min-height:72px;resize:vertical}
+:focus-visible{outline:2px solid var(--oxblood);outline-offset:2px}
+.nav{display:flex;gap:10px;margin-top:8px}
+.btn{font:500 16px Jost,sans-serif;min-height:48px;padding:10px 22px;border-radius:4px;cursor:pointer;border:1px solid var(--oxblood);background:var(--oxblood);color:var(--ivory)}
+.btn.main{flex:1}
+.btn.ghost{background:transparent;color:var(--oxblood)}
+.btn:disabled{opacity:.6;cursor:wait}
+.msg{color:var(--oxblood);font-weight:500;margin-top:14px;min-height:1px}
 
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background:
-      radial-gradient(ellipse at 10% 20%, rgba(201,168,76,0.06) 0%, transparent 50%),
-      radial-gradient(ellipse at 90% 80%, rgba(196,134,122,0.06) 0%, transparent 50%);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .container {
-    max-width: 780px;
-    margin: 0 auto;
-    padding: 3rem 2rem 6rem;
-    position: relative;
-    z-index: 1;
-  }
-
-  .header { text-align: center; margin-bottom: 3.5rem; }
-  .header-eyebrow { font-family: 'Jost', sans-serif; font-size: 10px; font-weight: 500; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }
-  .header h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 5vw, 3rem); font-weight: 300; color: var(--ink); line-height: 1.2; margin-bottom: 0.75rem; }
-  .header h1 em { font-style: italic; color: var(--gold); }
-  .header-rule { width: 60px; height: 1px; background: var(--gold); margin: 1.25rem auto; opacity: 0.6; }
-  .header p { font-size: 14px; color: var(--ink-soft); line-height: 1.7; max-width: 480px; margin: 0 auto; }
-
-  .steps-nav { display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 3rem; }
-  .step-dot { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: var(--ink-soft); background: var(--cream); transition: all 0.3s; flex-shrink: 0; }
-  .step-dot.active { background: var(--gold); border-color: var(--gold); color: white; }
-  .step-dot.done { background: var(--sage); border-color: var(--sage); color: white; }
-  .step-line { width: 40px; height: 1px; background: var(--border); }
-  .step-line.done { background: var(--sage); opacity: 0.5; }
-
-  .card { background: white; border: 1px solid var(--border); border-radius: 2px; padding: 2rem 2.5rem; margin-bottom: 1.5rem; position: relative; }
-  .card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--gold); opacity: 0.4; }
-  .card-label { font-size: 10px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem; }
-  .card h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 400; color: var(--ink); margin-bottom: 0.5rem; }
-  .card p { font-size: 13px; color: var(--ink-soft); line-height: 1.6; margin-bottom: 1.5rem; }
-
-  .question-block { margin-bottom: 1.75rem; }
-  .question-block:last-child { margin-bottom: 0; }
-  .question-label { font-size: 12px; font-weight: 500; color: var(--ink-mid); margin-bottom: 0.75rem; letter-spacing: 0.02em; }
-
-  .options-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-  .option-pill { padding: 8px 16px; border: 1px solid var(--border-strong); border-radius: 2px; font-size: 12px; font-weight: 400; color: var(--ink-mid); background: var(--cream); cursor: pointer; transition: all 0.2s; user-select: none; letter-spacing: 0.02em; }
-  .option-pill:hover { border-color: var(--gold); color: var(--ink); background: var(--gold-pale); }
-  .option-pill.selected { background: var(--gold); border-color: var(--gold); color: white; }
-
-  .tissue-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .tissue-pair { display: flex; flex-direction: column; gap: 6px; }
-  .tissue-label-small { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-soft); text-align: center; }
-  .tissue-options { display: flex; flex-direction: column; gap: 5px; }
-
-  .concern-input { width: 100%; padding: 12px 16px; border: 1px solid var(--border-strong); border-radius: 2px; font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 300; color: var(--ink); background: var(--cream); resize: vertical; min-height: 80px; outline: none; transition: border-color 0.2s; }
-  .concern-input:focus { border-color: var(--gold); background: white; }
-  .concern-input::placeholder { color: var(--ink-soft); }
-
-  .divider { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
-
-  .sensitivity-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-  .sensitivity-check { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--border-strong); border-radius: 2px; font-size: 12px; color: var(--ink-mid); background: var(--cream); cursor: pointer; transition: all 0.2s; user-select: none; }
-  .sensitivity-check:hover { border-color: var(--gold); background: var(--gold-pale); }
-  .sensitivity-check.selected { background: var(--gold-pale); border-color: var(--gold); color: var(--ink); font-weight: 500; }
-  .sensitivity-check input[type="checkbox"] { accent-color: var(--gold); width: 13px; height: 13px; cursor: pointer; }
-
-  .generate-btn { width: 100%; padding: 16px; background: var(--ink); color: var(--gold-light); border: none; border-radius: 2px; font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; transition: all 0.3s; margin-top: 2rem; position: relative; overflow: hidden; }
-  .generate-btn:hover:not(:disabled) { background: var(--ink-mid); color: var(--gold); }
-  .generate-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .generate-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(201,168,76,0.1), transparent); transform: translateX(-100%); transition: transform 0.6s; }
-  .generate-btn:hover:not(:disabled)::after { transform: translateX(100%); }
-
-  .loading-state { text-align: center; padding: 3rem 2rem; }
-  .loading-sigil { width: 48px; height: 48px; margin: 0 auto 1.5rem; border: 1px solid var(--gold); border-top-color: transparent; border-radius: 50%; animation: spin 1.2s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .loading-state p { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-style: italic; color: var(--ink-soft); }
-  .loading-steps { margin-top: 1rem; font-size: 12px; color: var(--gold); letter-spacing: 0.1em; min-height: 20px; }
-
-  .formula-output { display: none; }
-  .formula-output.visible { display: block; }
-
-  .formula-header { text-align: center; padding: 2.5rem; background: var(--ink); color: var(--gold-light); border-radius: 2px; margin-bottom: 1.5rem; position: relative; overflow: hidden; }
-  .formula-header::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(201,168,76,0.08) 0%, transparent 70%); }
-  .formula-type-badge { font-size: 10px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.75rem; position: relative; }
-  .formula-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 300; font-style: italic; color: var(--gold-light); margin-bottom: 0.5rem; position: relative; }
-  .formula-subtitle { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(232,213,163,0.6); position: relative; }
-  .formula-rule { width: 40px; height: 1px; background: var(--gold); margin: 1rem auto; opacity: 0.4; position: relative; }
-
-  .formula-section { background: white; border: 1px solid var(--border); border-radius: 2px; margin-bottom: 1rem; overflow: hidden; }
-  .formula-section-header { padding: 1rem 1.5rem; background: var(--gold-pale); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
-  .section-icon { width: 24px; height: 24px; background: var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .section-icon svg { width: 12px; height: 12px; fill: white; }
-  .formula-section-header h3 { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 500; color: var(--ink); }
-  .formula-section-body { padding: 1.5rem; }
-
-  .profile-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
-  .profile-badge { padding: 5px 12px; border: 1px solid var(--border-strong); border-radius: 2px; font-size: 11px; letter-spacing: 0.1em; color: var(--ink-mid); background: var(--cream); }
-  .profile-badge.highlight { background: var(--gold-pale); border-color: var(--gold); color: var(--ink); }
-
-  .ingredient-row { display: grid; grid-template-columns: 1fr auto; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--border); align-items: start; }
-  .ingredient-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .ingredient-row:first-child { padding-top: 0; }
-  .ingredient-name { font-weight: 500; font-size: 14px; color: var(--ink); margin-bottom: 4px; }
-  .ingredient-role { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
-  .ingredient-why { font-size: 13px; color: var(--ink-soft); line-height: 1.6; }
-  .ingredient-amount { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 500; color: var(--ink); text-align: right; white-space: nowrap; padding-top: 2px; }
-  .ingredient-unit { font-size: 11px; color: var(--ink-soft); display: block; text-align: right; }
-
-  .instruction-step { display: flex; gap: 1rem; margin-bottom: 1rem; align-items: start; }
-  .step-num { width: 22px; height: 22px; background: var(--gold-pale); border: 1px solid var(--border-strong); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: var(--gold); flex-shrink: 0; margin-top: 1px; }
-  .step-text { font-size: 13px; color: var(--ink-mid); line-height: 1.6; }
-
-  .aromatic-profile-box { background: var(--cream); border: 1px solid var(--border); border-left: 3px solid var(--rose); border-radius: 0 2px 2px 0; padding: 1rem 1.25rem; font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-style: italic; color: var(--ink-mid); line-height: 1.7; }
-
-  .ritual-note { background: var(--gold-pale); border-left: 3px solid var(--gold); padding: 1rem 1.25rem; border-radius: 0 2px 2px 0; font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-style: italic; color: var(--ink-mid); line-height: 1.7; }
-
-  .cautions-note { background: #FFF8F0; border: 1px solid rgba(201,168,76,0.4); border-left: 3px solid #D4853A; border-radius: 0 2px 2px 0; padding: 1rem 1.25rem; font-size: 13px; color: var(--ink-mid); line-height: 1.6; }
-
-  .compass-direction-badge { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 2px; margin-bottom: 1.25rem; }
-  .compass-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-  .compass-direction-name { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 500; }
-  .compass-why { font-size: 13px; color: var(--ink-mid); line-height: 1.7; margin-bottom: 1rem; }
-  .compass-protocol { background: var(--cream); border: 1px solid var(--border); border-radius: 2px; padding: 1rem 1.25rem; }
-  .compass-protocol-label { font-size: 10px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 8px; }
-  .compass-protocol-text { font-size: 13px; color: var(--ink-mid); line-height: 1.7; }
-
-  .measurements-box { background: var(--gold-pale); border: 1px solid var(--border-strong); border-radius: 2px; padding: 1.25rem 1.5rem; margin-top: 1.25rem; }
-  .measurements-box-title { font-size: 10px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.75rem; }
-  .measurements-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  .measurements-col-title { font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
-  .measurements-row { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 0; border-bottom: 1px solid rgba(201,168,76,0.1); font-size: 12px; }
-  .measurements-row:last-child { border-bottom: none; }
-  .measurements-herb { color: var(--ink-mid); }
-  .measurements-amount { font-weight: 500; color: var(--ink); }
-  .measurements-note { font-size: 11px; color: var(--ink-soft); margin-top: 0.75rem; font-style: italic; line-height: 1.5; }
-  .measurements-single { display: flex; flex-direction: column; gap: 4px; }
-
-  .action-row { display: flex; gap: 12px; margin-top: 1.5rem; }
-  .btn-secondary { flex: 1; padding: 12px; border: 1px solid var(--border-strong); border-radius: 2px; background: transparent; font-family: 'Jost', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-mid); cursor: pointer; transition: all 0.2s; }
-  .btn-secondary:hover { background: var(--cream-dark); border-color: var(--gold); color: var(--ink); }
-
-  .scope-note { text-align: center; font-size: 11px; color: var(--ink-soft); margin-top: 2rem; padding: 1rem; border-top: 1px solid var(--border); line-height: 1.6; }
-  .error-msg { background: #FFF5F5; border: 1px solid #FFD0CC; border-radius: 2px; padding: 1rem 1.5rem; font-size: 13px; color: #8B2E2E; margin-top: 1rem; }
-
-  .formula-prose { font-size: 14px; color: var(--ink-mid); line-height: 1.75; }
-  .formula-prose p { margin-bottom: 0.75rem; }
-  .formula-prose p:last-child { margin-bottom: 0; }
-
-  @media (max-width: 600px) {
-    .container { padding: 2rem 1rem 4rem; }
-    .card { padding: 1.5rem; }
-    .tissue-grid { grid-template-columns: 1fr; }
-    .action-row { flex-direction: column; }
-    .measurements-grid { grid-template-columns: 1fr; }
-  }
-
-  @media print {
-    body { background: white; }
-    .generate-btn, .action-row, .steps-nav { display: none; }
-    .card, .formula-section { break-inside: avoid; }
-  }
+.result{background:var(--ivory);text-align:center}
+.result .badge{font-size:14px;color:var(--taupe)}
+.result h2{font-size:clamp(36px,6vw,46px)}
+.result .sub{font:italic 300 22px 'Cormorant Garamond',Georgia,serif;color:var(--ivy)}
+.rose{display:block;margin:18px auto 4px}
+.dir{font-size:28px;color:var(--ivy)}
+.elem{font-size:14px;color:var(--taupe)}
+.block{text-align:left;margin-top:26px}
+.block h3{font-family:'IM Fell English SC',Georgia,serif;color:var(--oxblood);font-size:20px;border-bottom:1px solid var(--sand);padding-bottom:5px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:96px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--pale)}
+.job{font-family:'IM Fell English SC',Georgia,serif;color:var(--oxblood)}
+.herbname{font:500 23px/1.2 'Cormorant Garamond',Georgia,serif;color:var(--brown)}
+.latin{font:italic 300 17px 'Cormorant Garamond',Georgia,serif;color:var(--ivy)}
+.amt{font:500 20px 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;color:var(--ivy);white-space:nowrap}
+.nomono{display:inline-block;font-size:14px;color:var(--oxblood);border:1px dashed var(--oxblood);border-radius:3px;padding:0 6px;margin-top:4px}
+.checkbox{background:var(--oxblood);color:var(--ivory);border-radius:6px;padding:20px 22px;margin-top:26px;text-align:left}
+.checkbox h3{font-family:'IM Fell English SC',Georgia,serif;color:var(--gold);font-size:22px;margin-bottom:8px}
+.block ul,.block ol,.checkbox ul{padding-left:20px}
+li{margin-bottom:6px}
+table{width:100%;border-collapse:collapse}
+td{padding:5px 0;border-bottom:1px solid var(--pale)}
+td:last-child{text-align:right;font-weight:500}
+.label{border:1px solid var(--ivy);padding:14px;text-align:center}
+.compare{font:italic 300 24px/1.4 'Cormorant Garamond',Georgia,serif;color:var(--oxblood);margin:28px 0 6px;text-align:center}
+details{text-align:left;margin-top:16px;color:var(--taupe);font-size:15px}
+summary{cursor:pointer;min-height:32px}
+.scope{font-size:14px;color:var(--taupe);text-align:center;margin:18px 0}
+[hidden]{display:none!important}
+@media(max-width:1000px){.side{opacity:.05}header .herb{opacity:.18;width:150px}}
+@media(max-width:560px){.card{padding:26px 18px}.row{grid-template-columns:1fr auto}.job{grid-column:1/-1}}
+@media print{header,.side,.steps,.nav,.scope,details{display:none}body{background:#fff}main{padding:0}.card{border:0;outline:0}.checkbox{background:#fff;color:#000;border:2px solid var(--oxblood)}.checkbox h3{color:var(--oxblood)}.row,.checkbox,.label{break-inside:avoid}}
 </style>
 </head>
 <body>
-<div class="container">
 
-  <div class="header">
-    <p class="header-eyebrow">Sacred Alchemist · Gaja Bohème</p>
-    <h1>Herbal Formula <em>Generator</em></h1>
-    <div class="header-rule"></div>
-    <p>Answer a few questions about your client and receive a custom herbal formula grounded in constitutional energetics, delivery-method safety, and sensory intelligence.</p>
-  </div>
+<div class="herb side l" style="--art:url(art-elder.png)" aria-hidden="true"></div>
+<div class="herb side r" style="--art:url(art-chamomile.png)" aria-hidden="true"></div>
 
-  <div class="steps-nav" id="stepsNav">
-    <div class="step-dot active" id="dot-1">1</div>
-    <div class="step-line" id="line-1"></div>
-    <div class="step-dot" id="dot-2">2</div>
-    <div class="step-line" id="line-2"></div>
-    <div class="step-dot" id="dot-3">3</div>
-    <div class="step-line" id="line-3"></div>
-    <div class="step-dot" id="dot-4">4</div>
-  </div>
+<header>
+  <div class="herb a" style="--art:url(art-lavender.png)" aria-hidden="true"></div>
+  <div class="herb b" style="--art:url(art-rosemary.png)" aria-hidden="true"></div>
+  <p class="eyebrow sc">Sacred Alchemist · Gaja Bohème</p>
+  <h1>Your Formula Partner</h1>
+  <p class="tag">Read your client first. Then compare.</p>
+</header>
 
-  <!-- STEP 1 -->
-  <div class="card" id="step1">
-    <div class="card-label">Step 1 of 4</div>
+<main>
+  <div class="steps" id="steps" aria-hidden="true"><span>Read</span><span>Tissue</span><span>Check first</span><span>Blend</span></div>
+
+  <section class="card" data-step="1">
     <h2>Reading the Client</h2>
-    <p>Select all that feel true for this person. You are building their energetic profile.</p>
+    <p class="lede">One answer for each. Go with what you observe.</p>
+    <fieldset><legend>How does their body tend to run?</legend><div class="pills" data-g="temp">
+      <button type="button" class="pill" data-v="warm">Runs warm, flushes easily</button>
+      <button type="button" class="pill" data-v="cool">Runs cool, slow to warm up</button>
+      <button type="button" class="pill" data-v="varies">Temperature varies</button></div></fieldset>
+    <fieldset><legend>How is their energy and drive?</legend><div class="pills" data-g="energy">
+      <button type="button" class="pill" data-v="intense">Intense, burns bright and burns out</button>
+      <button type="button" class="pill" data-v="heavy">Steady but heavy, slow to start</button>
+      <button type="button" class="pill" data-v="scattered">Scattered, bursts then depletion</button></div></fieldset>
+    <fieldset><legend>How do their skin and body present?</legend><div class="pills" data-g="skin">
+      <button type="button" class="pill" data-v="oily">Oily, prone to redness</button>
+      <button type="button" class="pill" data-v="puffy">Cool, pale, tends toward puffiness</button>
+      <button type="button" class="pill" data-v="dry">Dry, thin skin</button></div></fieldset>
+    <fieldset><legend>How do they handle stress?</legend><div class="pills" data-g="stress">
+      <button type="button" class="pill" data-v="reactive">Reactive, prone to frustration</button>
+      <button type="button" class="pill" data-v="withdraws">Withdraws, holds onto things</button>
+      <button type="button" class="pill" data-v="anxious">Anxious, hard to ground</button></div></fieldset>
+    <div class="nav"><button type="button" class="btn main" data-next>Continue</button></div>
+    <p class="msg" role="alert"></p>
+  </section>
 
-    <div class="question-block">
-      <div class="question-label">How does their body tend to run?</div>
-      <div class="options-grid" data-group="body-temp" data-multi="false">
-        <div class="option-pill" data-value="runs warm, often feels hot, flushes easily">Runs warm, flushes easily</div>
-        <div class="option-pill" data-value="runs cool, often feels cold, slow to warm up">Runs cool, slow to warm up</div>
-        <div class="option-pill" data-value="temperature varies, hard to regulate">Temperature varies</div>
-      </div>
-    </div>
-
-    <div class="question-block">
-      <div class="question-label">How is their energy and drive?</div>
-      <div class="options-grid" data-group="energy" data-multi="false">
-        <div class="option-pill" data-value="intense, focused, burns bright and burns out">Intense, burns bright and burns out</div>
-        <div class="option-pill" data-value="steady but heavy, slow to start, hard to motivate">Steady but heavy, slow to start</div>
-        <div class="option-pill" data-value="scattered, creative bursts followed by depletion">Scattered, creative bursts then depletion</div>
-      </div>
-    </div>
-
-    <div class="question-block">
-      <div class="question-label">How does their skin and body tend to present?</div>
-      <div class="options-grid" data-group="skin" data-multi="false">
-        <div class="option-pill" data-value="oily or combination skin, prone to redness and inflammation, medium build">Oily, prone to redness, medium build</div>
-        <div class="option-pill" data-value="cool and pale, tends toward puffiness and water retention, larger build">Cool, pale, tends toward puffiness</div>
-        <div class="option-pill" data-value="dry, thin skin, light frame, tends toward dehydration">Dry, thin skin, light frame</div>
-      </div>
-    </div>
-
-    <div class="question-block">
-      <div class="question-label">How do they handle stress?</div>
-      <div class="options-grid" data-group="stress" data-multi="false">
-        <div class="option-pill" data-value="reactive, intense, prone to anger or frustration under pressure">Reactive, prone to frustration</div>
-        <div class="option-pill" data-value="withdraws, resistant to change, holds onto things">Withdraws, holds onto things</div>
-        <div class="option-pill" data-value="anxious, overwhelmed, overthinks, difficulty grounding">Anxious, overwhelmed, hard to ground</div>
-      </div>
-    </div>
-
-    <hr class="divider">
-
-    <div class="question-block">
-      <div class="question-label">Allergies &amp; sensitivities — select any that apply</div>
-      <div class="sensitivity-grid" id="sensitivityGrid">
-        <label class="sensitivity-check"><input type="checkbox" value="nut-allergy"> Nut allergy</label>
-        <label class="sensitivity-check"><input type="checkbox" value="fragrance-sensitive"> Fragrance sensitive</label>
-        <label class="sensitivity-check"><input type="checkbox" value="reactive-skin"> Reactive / sensitive skin</label>
-        <label class="sensitivity-check"><input type="checkbox" value="pregnancy"> Pregnancy</label>
-        <label class="sensitivity-check"><input type="checkbox" value="blood-thinners"> On blood thinners</label>
-        <label class="sensitivity-check"><input type="checkbox" value="hormone-therapy"> Hormone therapy</label>
-      </div>
-    </div>
-
-    <button class="generate-btn" onclick="goToStep(2)" id="btn-step1">Continue →</button>
-  </div>
-
-  <!-- STEP 2 -->
-  <div class="card" id="step2" style="display:none">
-    <div class="card-label">Step 2 of 4</div>
+  <section class="card" data-step="2" hidden>
     <h2>Tissue State</h2>
-    <p>What is the environment of the body or the area you are working with? Select one from each pair.</p>
+    <p class="lede">The area of the body you are working with.</p>
+    <fieldset><legend>Temperature</legend><div class="pills" data-g="tTemp">
+      <button type="button" class="pill" data-v="heat">Heat or redness</button>
+      <button type="button" class="pill" data-v="cold">Cold, poor circulation</button>
+      <button type="button" class="pill" data-v="neutral">Neutral</button></div></fieldset>
+    <fieldset><legend>Moisture</legend><div class="pills" data-g="tMoist">
+      <button type="button" class="pill" data-v="damp">Damp or congested</button>
+      <button type="button" class="pill" data-v="dry">Dry or dehydrated</button>
+      <button type="button" class="pill" data-v="balanced">Balanced</button></div></fieldset>
+    <fieldset><legend>Tension</legend><div class="pills" data-g="tTone">
+      <button type="button" class="pill" data-v="tense">Tense or holding</button>
+      <button type="button" class="pill" data-v="lax">Lax or weak tone</button>
+      <button type="button" class="pill" data-v="normal">Normal</button></div></fieldset>
+    <div class="nav"><button type="button" class="btn ghost" data-back>Back</button><button type="button" class="btn main" data-next>Continue</button></div>
+    <p class="msg" role="alert"></p>
+  </section>
 
-    <div class="tissue-grid">
-      <div class="tissue-pair">
-        <div class="tissue-label-small">Temperature</div>
-        <div class="tissue-options">
-          <div class="options-grid" style="flex-direction:column" data-group="temp-state" data-multi="false">
-            <div class="option-pill" data-value="heat present, inflammation, redness">Heat / Inflammation</div>
-            <div class="option-pill" data-value="cold present, poor circulation, pallor">Cold / Poor circulation</div>
-            <div class="option-pill" data-value="temperature is neutral">Neutral</div>
-          </div>
-        </div>
-      </div>
+  <section class="card" data-step="3" hidden>
+    <h2>Ask Before You Give</h2>
+    <p class="lede">The five intake questions. Tap everything that applies.</p>
+    <fieldset><legend>1. Medications or supplements?</legend><div class="pills" data-g="intake" data-multi>
+      <button type="button" class="pill" data-v="thinner">Blood thinners</button>
+      <button type="button" class="pill" data-v="hormone">Birth control or hormones</button>
+      <button type="button" class="pill" data-v="bpmed">Blood pressure or heart meds</button>
+      <button type="button" class="pill" data-v="diabetesmed">Diabetes meds</button>
+      <button type="button" class="pill" data-v="thyroid">Thyroid meds or condition</button>
+      <button type="button" class="pill" data-v="sedative">Sleep or anxiety meds</button>
+      <button type="button" class="pill" data-v="othermed">Other medication</button></div></fieldset>
+    <fieldset><legend>2. Pregnant, trying, or breastfeeding?</legend><div class="pills" data-g="intake" data-multi>
+      <button type="button" class="pill" data-v="preg">Yes, or possibly</button></div></fieldset>
+    <fieldset><legend>3. Allergies or sensitive skin?</legend><div class="pills" data-g="intake" data-multi>
+      <button type="button" class="pill" data-v="daisy">Daisy or ragweed</button>
+      <button type="button" class="pill" data-v="nut">Nuts</button>
+      <button type="button" class="pill" data-v="sesame">Sesame</button>
+      <button type="button" class="pill" data-v="gluten">Gluten</button>
+      <button type="button" class="pill" data-v="aspirin">Aspirin</button>
+      <button type="button" class="pill" data-v="nightshade">Nightshades</button>
+      <button type="button" class="pill" data-v="reactive">Reactive skin</button></div>
+      <label class="q" for="otherAllergies" style="margin-top:10px">Any other allergy?</label>
+      <input type="text" id="otherAllergies" maxlength="200" placeholder="Name the plant or food"></fieldset>
+    <fieldset><legend>4. Health conditions?</legend><div class="pills" data-g="intake" data-multi>
+      <button type="button" class="pill" data-v="bp">Blood pressure or heart</button>
+      <button type="button" class="pill" data-v="diabetes">Diabetes</button>
+      <button type="button" class="pill" data-v="bleeding">Bleeding disorder</button>
+      <button type="button" class="pill" data-v="surgery">Surgery soon or recent</button>
+      <button type="button" class="pill" data-v="kidney">Kidney</button>
+      <button type="button" class="pill" data-v="liver">Liver or gallbladder</button>
+      <button type="button" class="pill" data-v="seizure">Seizures</button>
+      <button type="button" class="pill" data-v="pelvic">IUD, pelvic infection, sores, or recent birth or pelvic surgery</button></div></fieldset>
+    <fieldset><legend>5. Smoke, scent, or alcohol?</legend><div class="pills" data-g="intake" data-multi>
+      <button type="button" class="pill" data-v="asthma">Asthma</button>
+      <button type="button" class="pill" data-v="scent">Migraines or scent sensitivity</button>
+      <button type="button" class="pill" data-v="recovery">In recovery</button>
+      <button type="button" class="pill" data-v="trauma">Trauma history</button></div></fieldset>
+    <fieldset><div class="pills" data-g="asked"><button type="button" class="pill" data-v="yes">I asked all five</button></div></fieldset>
+    <div class="nav"><button type="button" class="btn ghost" data-back>Back</button><button type="button" class="btn main" data-next>Continue</button></div>
+    <p class="msg" role="alert"></p>
+  </section>
 
-      <div class="tissue-pair">
-        <div class="tissue-label-small">Moisture</div>
-        <div class="tissue-options">
-          <div class="options-grid" style="flex-direction:column" data-group="moist-state" data-multi="false">
-            <div class="option-pill" data-value="excess dampness, congestion, stagnation">Damp / Congested</div>
-            <div class="option-pill" data-value="dryness, dehydration, brittleness">Dry / Dehydrated</div>
-            <div class="option-pill" data-value="moisture is balanced">Balanced</div>
-          </div>
-        </div>
-      </div>
+  <section class="card" data-step="4" hidden>
+    <h2>Blend and Doorway</h2>
+    <p class="lede">The problem tells you the lead. Their life tells you the doorway.</p>
+    <fieldset><legend>Focus (pick what matters most)</legend><div class="pills" data-g="systems" data-multi>
+      <button type="button" class="pill" data-v="Lymphatic">Lymphatic</button>
+      <button type="button" class="pill" data-v="Nervous system">Nervous system</button>
+      <button type="button" class="pill" data-v="Womb / reproductive">Womb / reproductive</button>
+      <button type="button" class="pill" data-v="Digestive">Digestive</button>
+      <button type="button" class="pill" data-v="Respiratory">Respiratory</button>
+      <button type="button" class="pill" data-v="Skin">Skin</button>
+      <button type="button" class="pill" data-v="Muscles and joints">Muscles and joints</button>
+      <button type="button" class="pill" data-v="Immune">Immune</button>
+      <button type="button" class="pill" data-v="Emotional / energetic">Emotional / energetic</button>
+      <button type="button" class="pill" data-v="Hair and scalp">Hair and scalp</button></div></fieldset>
+    <label class="q" for="concern">What are they coming to you for?</label>
+    <p class="hint">No client names.</p>
+    <textarea id="concern" maxlength="500" placeholder="e.g. heavy legs after long shifts, can't switch off at night"></textarea>
+    <label class="q" for="life" style="margin-top:16px">What fits their real life?</label>
+    <textarea id="life" maxlength="300" placeholder="e.g. ten minutes before bed, no bathtub, likes warm oil on the feet"></textarea>
+    <fieldset style="margin-top:22px"><legend>Formula type</legend><div class="pills" data-g="format">
+      <button type="button" class="pill" data-v="infused-oil">Infused Body Oil</button>
+      <button type="button" class="pill" data-v="ritual-oil">Ritual Body Oil</button>
+      <button type="button" class="pill" data-v="bath">Bath Blend</button>
+      <button type="button" class="pill" data-v="facial">Facial Steam</button>
+      <button type="button" class="pill" data-v="steam">Full Body Steam</button>
+      <button type="button" class="pill" data-v="yoni">Yoni Steam</button></div></fieldset>
+    <fieldset id="infusionBlock" hidden><legend>How will you infuse it?</legend><div class="pills" data-g="infusion">
+      <button type="button" class="pill" data-v="slow">Slow jar, about 2 weeks</button>
+      <button type="button" class="pill" data-v="warm">Warm way, several hours</button>
+      <button type="button" class="pill" data-v="levo">LEVO machine</button></div></fieldset>
+    <fieldset id="cycleBlock" hidden><legend>Cycle phase</legend><div class="pills" data-g="cycle">
+      <button type="button" class="pill" data-v="pre">Pre-menstrual</button>
+      <button type="button" class="pill" data-v="menstrual">Bleeding now</button>
+      <button type="button" class="pill" data-v="post">Post-menstrual</button>
+      <button type="button" class="pill" data-v="mid">Mid-cycle</button>
+      <button type="button" class="pill" data-v="irregular">Irregular or unknown</button>
+      <button type="button" class="pill" data-v="none">Not cycling</button></div></fieldset>
+    <div id="codeBlock" hidden><label class="q" for="accessCode">Student access code</label><input type="password" id="accessCode" style="margin-bottom:16px"></div>
+    <p class="hint">Have you written your own formula yet? Do that first.</p>
+    <div class="nav"><button type="button" class="btn ghost" data-back>Back</button><button type="button" class="btn main" id="go">Show the second opinion</button></div>
+    <p class="msg" role="alert"></p>
+  </section>
 
-      <div class="tissue-pair">
-        <div class="tissue-label-small">Tension</div>
-        <div class="tissue-options">
-          <div class="options-grid" style="flex-direction:column" data-group="tension-state" data-multi="false">
-            <div class="option-pill" data-value="tension, tightness, constriction, holding">Tense / Constricted</div>
-            <div class="option-pill" data-value="laxity, weakness, prolapse, lack of tone">Lax / Weak tone</div>
-            <div class="option-pill" data-value="tissue tone is normal">Normal tone</div>
-          </div>
-        </div>
-      </div>
-    </div>
+  <div id="result" hidden></div>
 
-    <div style="display:flex;gap:12px;margin-top:2rem">
-      <button class="btn-secondary" onclick="goToStep(1)">← Back</button>
-      <button class="generate-btn" style="margin-top:0;flex:2" onclick="goToStep(3)">Continue →</button>
-    </div>
-  </div>
-
-  <!-- STEP 3 -->
-  <div class="card" id="step3" style="display:none">
-    <div class="card-label">Step 3 of 4</div>
-    <h2>Focus &amp; Intention</h2>
-    <p>What body system or experience are we creating this formula for?</p>
-
-    <div class="question-block">
-      <div class="question-label">Primary body system (select all that apply)</div>
-      <div class="options-grid" data-group="system" data-multi="true">
-        <div class="option-pill" data-value="lymphatic system">Lymphatic</div>
-        <div class="option-pill" data-value="nervous system and stress response">Nervous system</div>
-        <div class="option-pill" data-value="reproductive and womb care">Womb / Reproductive</div>
-        <div class="option-pill" data-value="digestive system">Digestive</div>
-        <div class="option-pill" data-value="respiratory system">Respiratory</div>
-        <div class="option-pill" data-value="skin and integumentary">Skin</div>
-        <div class="option-pill" data-value="musculoskeletal and joints">Musculoskeletal</div>
-        <div class="option-pill" data-value="immune system">Immune</div>
-        <div class="option-pill" data-value="emotional and energetic body">Emotional / Energetic</div>
-        <div class="option-pill" data-value="hair and scalp">Hair &amp; Scalp</div>
-      </div>
-    </div>
-
-    <div class="question-block">
-      <div class="question-label">Formula intention — what is this person coming to you for?</div>
-      <textarea class="concern-input" id="clientConcern" placeholder="e.g. chronic lymphatic congestion after illness, needs grounding and nervous system support, womb tenderness and hormonal irregularity..."></textarea>
-    </div>
-
-    <div class="question-block">
-      <div class="question-label">Formula type</div>
-      <div class="options-grid" data-group="format" data-multi="false">
-        <div class="option-pill" data-value="infused body oil">Infused Body Oil</div>
-        <div class="option-pill" data-value="ritual body oil">Ritual Body Oil</div>
-        <div class="option-pill" data-value="bath blend">Bath Blend</div>
-        <div class="option-pill" data-value="facial steam">Facial Steam</div>
-        <div class="option-pill" data-value="full body herbal steam">Full Body Steam</div>
-        <div class="option-pill" data-value="yoni steam">Yoni Steam</div>
-      </div>
-    </div>
-
-    <!-- Infusion method (infused body oil only) -->
-    <div class="question-block" id="infusion-method-block" style="display:none">
-      <div class="question-label">Infusion method</div>
-      <div class="options-grid" data-group="infusion-method" data-multi="false">
-        <div class="option-pill" data-value="Levo machine: overnight infusion at 115°F for 8-10 hours, dried herbs only, press and strain through the Levo filter basket in the morning, bottle while warm">Levo Machine (overnight)</div>
-        <div class="option-pill" data-value="slow stovetop infusion: low heat never boiling, 4-6 hours, stir occasionally, strain through cheesecloth">Slow Stovetop (4–6 hrs)</div>
-        <div class="option-pill" data-value="cold sun infusion: fill jar with dried herbs, cover completely with oil, seal and place in warm sunny spot for 4-6 weeks, strain before use">Cold / Sun Infusion (4–6 weeks)</div>
-      </div>
-    </div>
-
-    <!-- Steam sensitivity (facial / full body steam) -->
-    <div class="question-block" id="steam-sensitivity-block" style="display:none">
-      <div class="question-label">Respiratory / skin sensitivity level</div>
-      <div class="options-grid" data-group="steam-sensitivity" data-multi="false">
-        <div class="option-pill" data-value="standard sensitivity — can tolerate stronger aromatics">Standard</div>
-        <div class="option-pill" data-value="moderately sensitive — prefer gentler aromatics">Moderately sensitive</div>
-        <div class="option-pill" data-value="highly sensitive or reactive — only the most gentle herbs">Highly sensitive</div>
-      </div>
-    </div>
-
-    <!-- Congestion level (full body steam only) -->
-    <div class="question-block" id="congestion-block" style="display:none">
-      <div class="question-label">Current respiratory / congestion level</div>
-      <div class="options-grid" data-group="congestion" data-multi="false">
-        <div class="option-pill" data-value="clear, wellness and relaxation focus">Clear — relaxation focus</div>
-        <div class="option-pill" data-value="mildly congested, some tightness">Mildly congested</div>
-        <div class="option-pill" data-value="quite congested, active respiratory support needed">Quite congested</div>
-      </div>
-    </div>
-
-    <!-- Cycle phase (yoni steam only) -->
-    <div class="question-block" id="cycle-phase-block" style="display:none">
-      <div class="question-label">Current cycle phase</div>
-      <div class="options-grid" data-group="cycle-phase" data-multi="false">
-        <div class="option-pill" data-value="pre-menstrual phase — approaching bleed">Pre-menstrual</div>
-        <div class="option-pill" data-value="menstrual phase — actively bleeding">Menstrual</div>
-        <div class="option-pill" data-value="post-menstrual / follicular phase — rebuilding">Post-menstrual / Follicular</div>
-        <div class="option-pill" data-value="mid-cycle / ovulation">Mid-cycle / Ovulation</div>
-        <div class="option-pill" data-value="irregular or unknown cycle">Irregular / Unknown</div>
-        <div class="option-pill" data-value="not currently cycling — perimenopause, postmenopause, or other">Not cycling</div>
-      </div>
-    </div>
-
-    <!-- Bath intention (bath blend only) -->
-    <div class="question-block" id="bath-intention-block" style="display:none">
-      <div class="question-label">Primary bath intention</div>
-      <div class="options-grid" data-group="bath-intention" data-multi="false">
-        <div class="option-pill" data-value="nervous system relaxation and stress relief">Nervous system / Relaxation</div>
-        <div class="option-pill" data-value="skin care, softening, and nourishment">Skin care</div>
-        <div class="option-pill" data-value="lymphatic and detox support">Lymphatic / Detox</div>
-        <div class="option-pill" data-value="womb and reproductive care">Womb care</div>
-        <div class="option-pill" data-value="sensory ritual and ceremonial">Sensory ritual</div>
-      </div>
-    </div>
-
-    <div style="display:flex;gap:12px;margin-top:2rem">
-      <button class="btn-secondary" onclick="goToStep(2)">← Back</button>
-      <button class="generate-btn" style="margin-top:0;flex:2" onclick="goToStep(4)">Continue →</button>
-    </div>
-  </div>
-
-  <!-- STEP 4 -->
-  <div class="card" id="step4" style="display:none">
-    <div class="card-label">Step 4 of 4</div>
-    <h2>Your Client Profile</h2>
-    <p>Review what we know before generating the formula.</p>
-    <div id="profileSummary" class="profile-badges"></div>
-    <button class="generate-btn" onclick="generateFormula()" id="generateBtn">✦ Generate Formula</button>
-    <div class="action-row" style="margin-top:1rem">
-      <button class="btn-secondary" onclick="goToStep(3)">← Revise</button>
-    </div>
-  </div>
-
-  <!-- Loading -->
-  <div id="loadingState" style="display:none">
-    <div class="card loading-state">
-      <div class="loading-sigil"></div>
-      <p>The Alchemist is at work...</p>
-      <div class="loading-steps" id="loadingText">Reading the client profile</div>
-    </div>
-  </div>
-
-  <!-- Error -->
-  <div id="errorState" style="display:none">
-    <div class="error-msg" id="errorMsg"></div>
-    <button class="btn-secondary" style="margin-top:1rem;width:100%" onclick="resetAll()">Start Over</button>
-  </div>
-
-  <!-- Formula Output -->
-  <div class="formula-output" id="formulaOutput">
-    <div class="formula-header">
-      <div class="formula-type-badge" id="formulaTypeBadge">Formula</div>
-      <div class="formula-name" id="formulaName">—</div>
-      <div class="formula-rule"></div>
-      <div class="formula-subtitle" id="formulaSubtitle">Sacred Alchemist Formula</div>
-    </div>
-
-    <div class="formula-section">
-      <div class="formula-section-header">
-        <div class="section-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div>
-        <h3>Client Energetic Profile</h3>
-      </div>
-      <div class="formula-section-body"><div class="formula-prose" id="profileAnalysis"></div></div>
-    </div>
-
-    <div class="formula-section" id="carrierSection">
-      <div class="formula-section-header">
-        <div class="section-icon"><svg viewBox="0 0 24 24"><path d="M9.5 6.5v3h-3v-3h3M11 5H5v6h6V5zm-1.5 9.5v3h-3v-3h3M11 13H5v6h6v-6zm6.5-6.5v3h-3v-3h3M19 5h-6v6h6V5zm-6 8h1.5v1.5H13V13zm1.5 1.5H16V16h-1.5v-1.5zM16 13h1.5v1.5H16V13zm-3 3h1.5v1.5H13V16zm1.5 1.5H16V19h-1.5v-1.5zM16 16h1.5v1.5H16V16zm1.5-1.5H19V16h-1.5v-1.5zm0 3H19V19h-1.5v-1.5z"/></svg></div>
-        <h3>Carrier Oil Base</h3>
-      </div>
-      <div class="formula-section-body"><div id="carrierOils"></div></div>
-    </div>
-
-    <div class="formula-section">
-      <div class="formula-section-header">
-        <div class="section-icon"><svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20C19 20 22 3 22 3c-1 2-8 2-8 2v2c-4 2-6 4-6 4 4-2 8-2 11 1z"/></svg></div>
-        <h3>Herb Selection</h3>
-      </div>
-      <div class="formula-section-body"><div id="herbSelection"></div></div>
-    </div>
-
-    <div class="formula-section">
-      <div class="formula-section-header">
-        <div class="section-icon"><svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg></div>
-        <h3>Sensory &amp; Aromatic Profile</h3>
-      </div>
-      <div class="formula-section-body"><div class="aromatic-profile-box" id="aromaticProfile"></div></div>
-    </div>
-
-    <div class="formula-section">
-      <div class="formula-section-header">
-        <div class="section-icon"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg></div>
-        <h3>Instructions</h3>
-      </div>
-      <div class="formula-section-body"><div id="instructions"></div></div>
-    </div>
-
-    <div class="formula-section">
-      <div class="formula-section-header">
-        <div class="section-icon"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg></div>
-        <h3>Ritual Intention</h3>
-      </div>
-      <div class="formula-section-body"><div class="ritual-note" id="ritualNote"></div></div>
-    </div>
-
-    <div class="formula-section" id="cautionsSection" style="display:none">
-      <div class="formula-section-header">
-        <div class="section-icon" style="background:#D4853A"><svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg></div>
-        <h3>Cautions &amp; Considerations</h3>
-      </div>
-      <div class="formula-section-body"><div class="cautions-note" id="cautionsNote"></div></div>
-    </div>
-
-    <div class="formula-section" id="compassSection">
-      <div class="formula-section-header" id="compassHeader">
-        <div class="section-icon" id="compassIcon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg></div>
-        <h3>Vortex Somatic Compass</h3>
-      </div>
-      <div class="formula-section-body"><div id="compassDirection"></div></div>
-    </div>
-
-    <div class="scope-note">
-      This formula is an educational tool for wellness practitioners. It is not medical advice and does not constitute a diagnosis or treatment plan. Always work within your scope of practice.
-    </div>
-
-    <div class="action-row">
-      <button class="btn-secondary" onclick="window.print()">Print Formula</button>
-      <button class="btn-secondary" onclick="resetAll()">New Formula →</button>
-    </div>
-  </div>
-
-</div>
+  <p class="scope">An educational tool for wellness practitioners. It is not medical advice, a diagnosis or a treatment plan. Work within your scope, and refer out when in doubt.</p>
+</main>
 
 <script>
-const state = { selections: {}, currentStep: 1 };
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let step = 1;
 
-const VALID_HERBS = [
-  'agrimony','amla','angelica root','angelica','anise','arnica','ashwagandha',
-  'bhringraj','brahmi','burdock root','burdock',
-  'calendula','cardamom','chamomile','chasteberry','chickweed','cinnamon','cleavers',
-  'cloves','comfrey','copal','cornflower',
-  "dragon's blood",'dandelion root','dandelion','dried lemon',
-  'echinacea','elderflower','eucalyptus',
-  'fenugreek','frankincense','boswellia',
-  'ginger root','ground ginger','ginger','green tea',
-  'helichrysum','hibiscus','horsetail',
-  'jasmine','juniper',
-  'lavender','lemon balm','lemongrass',
-  'marshmallow root','marshmallow','meadowsweet','motherwort','mugwort','mullein',
-  'neem leaf','neem','nettle',
-  'oolong','oregano',
-  'peppermint','plantain leaf','plantain',
-  'red clover','red raspberry leaf','red raspberry','rose petals','rose','rosemary','rue',
-  'sage','saw palmetto','slippery elm','spearmint',"st. john's wort",'sweet orange peel',
-  'thyme','tulsi','holy basil','turmeric',
-  'valerian root','valerian','vanilla bean','violet leaf','violet',
-  'white peony','yarrow'
-];
+$$('.pill').forEach(p => p.setAttribute('aria-pressed', 'false'));
 
-const VALID_CARRIERS = [
-  'sunflower oil','sunflower',
-  'castor oil','castor',
-  'grapeseed oil','grapeseed',
-  'olive oil','olive',
-  'mct oil','mct',
-  'sweet almond oil','sweet almond',
-  'jojoba oil','jojoba',
-  'sesame oil','sesame',
-  'avocado oil','avocado',
-  'rosehip oil','rosehip'
-];
+const picked = g => $$(`[data-g="${g}"] .pill[aria-pressed=true]`).map(p => p.dataset.v);
+const one = g => picked(g)[0];
 
-function goToStep(n) {
-  if (n > state.currentStep) {
-    if (!validateStep(state.currentStep)) return;
-  }
-  [1,2,3,4].forEach(i => {
-    const el = document.getElementById('step' + i);
-    if (el) el.style.display = 'none';
-  });
-  for (let i = 1; i <= 4; i++) {
-    const dot = document.getElementById('dot-' + i);
-    const line = document.getElementById('line-' + i);
-    if (i < n) { dot.className = 'step-dot done'; if (line) line.className = 'step-line done'; }
-    else if (i === n) { dot.className = 'step-dot active'; if (line) line.className = 'step-line'; }
-    else { dot.className = 'step-dot'; if (line) line.className = 'step-line'; }
-  }
-  state.currentStep = n;
-  const el = document.getElementById('step' + n);
-  if (el) el.style.display = 'block';
-  if (n === 4) buildProfileSummary();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+function show(n) {
+  step = n;
+  $$('[data-step]').forEach(s => s.hidden = +s.dataset.step !== n);
+  $$('#steps span').forEach((s, i) => s.classList.toggle('on', i === n - 1));
+  $$('.msg').forEach(m => m.textContent = '');
+  window.scrollTo(0, 0);
 }
 
-function validateStep(n) {
-  if (n === 1) {
-    const required = ['body-temp', 'energy', 'skin', 'stress'];
-    for (const g of required) {
-      if (!state.selections[g]) { alert('Please make a selection for each question before continuing.'); return false; }
-    }
+function missing() {
+  const need = { 1: ['temp', 'energy', 'skin', 'stress'], 2: ['tTemp', 'tMoist', 'tTone'] }[step];
+  if (need && need.some(g => !one(g))) return 'Choose one answer for each question.';
+  if (step === 3 && !one('asked')) return 'Ask all five, then tap "I asked all five".';
+  if (step === 4) {
+    if (!picked('systems').length) return 'Choose at least one focus.';
+    if (!one('format')) return 'Choose a formula type.';
+    if (one('format').endsWith('oil') && !one('infusion')) return 'Choose how you will infuse it.';
+    if (one('format') === 'yoni' && !one('cycle')) return 'Choose the cycle phase.';
   }
-  if (n === 2) {
-    const required = ['temp-state', 'moist-state', 'tension-state'];
-    for (const g of required) {
-      if (!state.selections[g]) { alert('Please select one option from each pair.'); return false; }
-    }
-  }
-  if (n === 3) {
-    if (!state.selections['system']) { alert('Please select at least one body system.'); return false; }
-    if (!state.selections['format']) { alert('Please select a formula type.'); return false; }
-    const fmt = state.selections['format'];
-    if (fmt === 'infused body oil' && !state.selections['infusion-method']) {
-      alert('Please select an infusion method for your herbal oil.'); return false;
-    }
-    if (fmt === 'yoni steam' && !state.selections['cycle-phase']) {
-      alert('Please select a cycle phase for the yoni steam.'); return false;
-    }
-  }
-  return true;
 }
 
-document.getElementById('sensitivityGrid').addEventListener('change', () => {
-  const checked = [...document.querySelectorAll('#sensitivityGrid input:checked')].map(c => c.value);
-  state.selections['sensitivities'] = checked;
+document.addEventListener('click', e => {
+  const pill = e.target.closest('.pill');
+  if (pill) {
+    const box = pill.parentElement;
+    const on = pill.getAttribute('aria-pressed') !== 'true';
+    if (!('multi' in box.dataset)) $$('.pill', box).forEach(p => p.setAttribute('aria-pressed', 'false'));
+    pill.setAttribute('aria-pressed', String(on));
+    if (box.dataset.g === 'format') {
+      const f = one('format') || '';
+      $('#infusionBlock').hidden = !f.endsWith('oil');
+      $('#cycleBlock').hidden = f !== 'yoni';
+    }
+  }
+  if (e.target.closest('[data-next]')) {
+    const m = missing();
+    if (m) $(`[data-step="${step}"] .msg`).textContent = m; else show(step + 1);
+  }
+  if (e.target.closest('[data-back]')) show(step - 1);
 });
 
-document.getElementById('sensitivityGrid').querySelectorAll('.sensitivity-check').forEach(label => {
-  label.addEventListener('click', () => {
-    setTimeout(() => label.classList.toggle('selected', label.querySelector('input').checked), 0);
-  });
-});
-
-document.querySelectorAll('.option-pill').forEach(pill => {
-  pill.addEventListener('click', () => {
-    const grid = pill.closest('[data-group]');
-    const group = grid.dataset.group;
-    const multi = grid.dataset.multi === 'true';
-    if (multi) {
-      pill.classList.toggle('selected');
-      const selected = [...grid.querySelectorAll('.option-pill.selected')].map(p => p.dataset.value);
-      state.selections[group] = selected.length ? selected : null;
-    } else {
-      grid.querySelectorAll('.option-pill').forEach(p => p.classList.remove('selected'));
-      pill.classList.add('selected');
-      state.selections[group] = pill.dataset.value;
-    }
-
-    if (group === 'format') {
-      const fmt = pill.dataset.value;
-      ['infusion-method','steam-sensitivity','congestion','cycle-phase','bath-intention'].forEach(k => delete state.selections[k]);
-      document.querySelectorAll('#infusion-method-block .option-pill, #steam-sensitivity-block .option-pill, #congestion-block .option-pill, #cycle-phase-block .option-pill, #bath-intention-block .option-pill')
-        .forEach(p => p.classList.remove('selected'));
-
-      document.getElementById('infusion-method-block').style.display = fmt === 'infused body oil' ? 'block' : 'none';
-      document.getElementById('steam-sensitivity-block').style.display = (fmt === 'facial steam' || fmt === 'full body herbal steam') ? 'block' : 'none';
-      document.getElementById('congestion-block').style.display = fmt === 'full body herbal steam' ? 'block' : 'none';
-      document.getElementById('cycle-phase-block').style.display = fmt === 'yoni steam' ? 'block' : 'none';
-      document.getElementById('bath-intention-block').style.display = fmt === 'bath blend' ? 'block' : 'none';
-    }
-  });
-});
-
-function buildProfileSummary() {
-  const container = document.getElementById('profileSummary');
-  const labels = {
-    'body-temp': 'Body temp', 'energy': 'Energy', 'skin': 'Presentation', 'stress': 'Stress response',
-    'temp-state': 'Tissue temp', 'moist-state': 'Moisture', 'tension-state': 'Tension',
-    'system': 'System', 'format': 'Formula type'
-  };
-  let html = '';
-  for (const [group, label] of Object.entries(labels)) {
-    const val = state.selections[group];
-    if (!val) continue;
-    const display = Array.isArray(val) ? val.join(', ') : val;
-    const short = display.length > 50 ? display.substring(0, 50) + '...' : display;
-    html += `<div class="profile-badge highlight"><strong>${label}:</strong> ${short}</div>`;
-  }
-  const sensitivities = state.selections['sensitivities'];
-  if (sensitivities && sensitivities.length) {
-    html += `<div class="profile-badge highlight" style="background:#FFF8F0;border-color:#D4853A"><strong>Sensitivities:</strong> ${sensitivities.join(', ')}</div>`;
-  }
-  const concern = document.getElementById('clientConcern').value;
-  if (concern) html += `<div class="profile-badge" style="width:100%"><strong>Intention:</strong> ${concern}</div>`;
-  container.innerHTML = html;
-}
-
-function validateFormula(formula) {
-  const warnings = [];
-  (formula.herbs || []).forEach((herb, i) => {
-    const name = herb.name.toLowerCase();
-    const isValid = VALID_HERBS.some(v => name.includes(v) || v.includes(name.split(' ')[0]));
-    if (!isValid) { warnings.push('Herb "' + herb.name + '" not in inventory — removed.'); formula.herbs[i] = null; }
-  });
-  formula.herbs = (formula.herbs || []).filter(Boolean);
-  if (formula.formulaType === 'oil' && formula.carrierOils && formula.carrierOils.length) {
-    formula.carrierOils.forEach((oil, i) => {
-      const name = oil.name.toLowerCase();
-      const isValid = VALID_CARRIERS.some(v => name.includes(v) || v.includes(name.split(' ')[0]));
-      if (!isValid) { warnings.push('Carrier "' + oil.name + '" not in stock — replaced with Jojoba.'); formula.carrierOils[i].name = 'Jojoba Oil'; formula.carrierOils[i].why = 'Substituted with Jojoba — stable and suitable for all constitutions.'; }
-    });
-  }
-  return { formula, warnings };
-}
-
-function calculateOilMeasurements(formula) {
-  const tbspPerPart = 3;
-  const herbMeasurements = (formula.herbs || []).map(h => {
-    const parts = parseInt(h.amount) || 1;
-    const tbsp = parts * tbspPerPart;
-    return { name: h.name, parts, display: tbsp >= 16 ? (tbsp/16).toFixed(1) + ' cup' : tbsp + ' tbsp' };
-  });
-  const totalOz = 34;
-  const oilMeasurements = (formula.carrierOils || []).map(oil => {
-    const pct = parseInt(oil.percentage) / 100;
-    const oz = Math.round(totalOz * pct);
-    return { name: oil.name, percentage: oil.percentage, oz, cups: (oz / 8).toFixed(1) };
-  });
-  return { herbMeasurements, oilMeasurements };
-}
-
-async function generateFormula() {
-  const btn = document.getElementById('generateBtn');
+async function generate() {
+  const msg = $('[data-step="4"] .msg');
+  const m = missing();
+  if (m) { msg.textContent = m; return; }
+  const btn = $('#go');
   btn.disabled = true;
-  document.getElementById('step4').style.display = 'none';
-  document.getElementById('loadingState').style.display = 'block';
-  document.getElementById('formulaOutput').classList.remove('visible');
-  document.getElementById('errorState').style.display = 'none';
-
-  const fmt = state.selections['format'] || 'infused body oil';
-  const loadingMessages = {
-    'infused body oil': ['Reading the client profile...','Selecting carrier oils...','Matching herbs to constitution...','Calculating infusion ratios...','Assembling your formula...'],
-    'ritual body oil': ['Reading the client profile...','Selecting carrier oils...','Crafting the aromatic blend...','Writing the ritual intention...','Assembling your formula...'],
-    'bath blend': ['Reading the client profile...','Selecting bath herbs...','Balancing the aromatic blend...','Writing the ritual intention...','Assembling your formula...'],
-    'facial steam': ['Reading the client profile...','Selecting gentle facial herbs...','Checking skin compatibility...','Writing the ritual intention...','Assembling your formula...'],
-    'full body herbal steam': ['Reading the client profile...','Selecting steam herbs...','Balancing the aromatic profile...','Writing session instructions...','Assembling your formula...'],
-    'yoni steam': ['Reading the client profile...','Checking yoni steam safety...','Selecting gentle herbs...','Checking cycle phase compatibility...','Assembling your formula...'],
-  };
-  const msgs = loadingMessages[fmt] || loadingMessages['infused body oil'];
-  let msgIdx = 0;
-  const loadingEl = document.getElementById('loadingText');
-  loadingEl.textContent = msgs[0];
-  const loadingInterval = setInterval(() => { msgIdx = (msgIdx + 1) % msgs.length; loadingEl.textContent = msgs[msgIdx]; }, 1800);
-
-  const concern = document.getElementById('clientConcern').value || 'General wellness support';
-  const systemArr = state.selections['system'];
-  const systems = Array.isArray(systemArr) ? systemArr.join(', ') : (systemArr || 'general wellness');
-  const sensitivities = (state.selections['sensitivities'] || []).join(', ') || 'none declared';
-
-  const conditionalLines = [];
-  if (state.selections['infusion-method']) conditionalLines.push(`Infusion method: ${state.selections['infusion-method']}`);
-  if (state.selections['cycle-phase']) conditionalLines.push(`Cycle phase: ${state.selections['cycle-phase']}`);
-  if (state.selections['steam-sensitivity']) conditionalLines.push(`Steam sensitivity: ${state.selections['steam-sensitivity']}`);
-  if (state.selections['congestion']) conditionalLines.push(`Congestion level: ${state.selections['congestion']}`);
-  if (state.selections['bath-intention']) conditionalLines.push(`Bath intention: ${state.selections['bath-intention']}`);
-
-  const prompt = `Generate a complete herbal formula for a wellness practitioner's client.
-
-CLIENT PROFILE:
-- Body temperature tendency: ${state.selections['body-temp'] || 'not specified'}
-- Energy pattern: ${state.selections['energy'] || 'not specified'}
-- Skin and body presentation: ${state.selections['skin'] || 'not specified'}
-- Stress response: ${state.selections['stress'] || 'not specified'}
-- Tissue temperature state: ${state.selections['temp-state'] || 'neutral'}
-- Tissue moisture state: ${state.selections['moist-state'] || 'balanced'}
-- Tissue tension state: ${state.selections['tension-state'] || 'normal tone'}
-- Body systems to address: ${systems}
-- Formula type: ${fmt}
-- Allergies and sensitivities: ${sensitivities}
-- Client intention: ${concern}${conditionalLines.length ? '\n- ' + conditionalLines.join('\n- ') : ''}
-
-Apply all formulation rules, delivery method compatibility, and safety filters from your system instructions.
-Respond ONLY in valid JSON using the exact schema defined in your system instructions.`;
-
+  btn.textContent = 'The alchemist is at work…';
+  msg.textContent = '';
+  const body = { intake: picked('intake'), intakeDone: !!one('asked'), systems: picked('systems') };
+  for (const g of ['temp', 'energy', 'skin', 'stress', 'tTemp', 'tMoist', 'tTone', 'format', 'infusion', 'cycle']) body[g] = one(g);
+  for (const id of ['otherAllergies', 'concern', 'life', 'accessCode']) body[id] = $('#' + id).value;
   try {
-    const response = await fetch('/api/generate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt })
-    });
-    clearInterval(loadingInterval);
-    if (!response.ok) throw new Error(`API error: ${response.status}`);
-    const data = await response.json();
-    const raw = data.content.map(b => b.text || '').join('').trim();
-    const clean = raw.replace(/```json\n?|```/g, '').trim();
-    let formula = JSON.parse(clean);
-    formula.formulaTypeName = fmt;
-    const { formula: validatedFormula, warnings } = validateFormula(formula);
-    formula = validatedFormula;
-    document.getElementById('loadingState').style.display = 'none';
-    if (warnings.length > 0) console.warn('Formula validation warnings:', warnings);
-    renderFormula(formula);
+    const res = await fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) $('#codeBlock').hidden = false;
+    if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+    render(data.formula);
   } catch (err) {
-    clearInterval(loadingInterval);
-    document.getElementById('loadingState').style.display = 'none';
-    document.getElementById('errorState').style.display = 'block';
-    document.getElementById('errorMsg').textContent = `Something went wrong generating your formula. Please try again. (${err.message})`;
-    document.getElementById('step4').style.display = 'block';
+    msg.textContent = err.message;
+  } finally {
     btn.disabled = false;
+    btn.textContent = 'Show the second opinion';
   }
 }
+$('#go').addEventListener('click', generate);
 
-function renderFormula(f) {
-  const isOil = f.formulaType === 'oil';
-  const isBath = f.formulaType === 'bath';
-
-  const typeLabels = {
-    'infused body oil': 'Infused Body Oil',
-    'ritual body oil': 'Ritual Body Oil',
-    'bath blend': 'Bath Blend',
-    'facial steam': 'Facial Steam',
-    'full body herbal steam': 'Full Body Steam',
-    'yoni steam': 'Yoni Steam'
-  };
-
-  document.getElementById('formulaTypeBadge').textContent = typeLabels[f.formulaTypeName] || f.formulaTypeName || 'Herbal Formula';
-  document.getElementById('formulaName').textContent = f.formulaName || 'Sacred Formula';
-  document.getElementById('formulaSubtitle').textContent = f.formulaSubtitle || 'Gaja Bohème Formula';
-  document.getElementById('profileAnalysis').innerHTML = `<p>${f.profileAnalysis}</p>`;
-
-  const carrierSection = document.getElementById('carrierSection');
-  if (isOil && f.carrierOils && f.carrierOils.length) {
-    carrierSection.style.display = 'block';
-    let carriersHtml = '';
-    f.carrierOils.forEach(oil => {
-      carriersHtml += `<div class="ingredient-row"><div><div class="ingredient-role">${oil.role || 'Carrier'}</div><div class="ingredient-name">${oil.name}</div><div class="ingredient-why">${oil.why}</div></div><div class="ingredient-amount">${oil.percentage}<span class="ingredient-unit">of base</span></div></div>`;
-    });
-    document.getElementById('carrierOils').innerHTML = carriersHtml;
-  } else {
-    carrierSection.style.display = 'none';
-  }
-
-  let herbsHtml = '';
-  (f.herbs || []).forEach(herb => {
-    const unitLabel = isOil ? (herb.unit || 'parts') : 'tbsp';
-    herbsHtml += `<div class="ingredient-row"><div><div class="ingredient-role">${herb.role || 'Herb'}</div><div class="ingredient-name">${herb.name}</div><div class="ingredient-why">${herb.why}</div></div><div class="ingredient-amount">${herb.amount}<span class="ingredient-unit">${unitLabel}</span></div></div>`;
-  });
-  document.getElementById('herbSelection').innerHTML = herbsHtml;
-
-  document.getElementById('aromaticProfile').textContent = f.aromaticProfile || '';
-
-  let instrHtml = '';
-  (f.instructions || []).forEach((step, i) => {
-    instrHtml += `<div class="instruction-step"><div class="step-num">${i + 1}</div><div class="step-text">${step}</div></div>`;
-  });
-
-  if (isOil) {
-    const { herbMeasurements, oilMeasurements } = calculateOilMeasurements(f);
-    const herbRows = herbMeasurements.map(h =>
-      `<div class="measurements-row"><span class="measurements-herb">${h.name} (${h.parts} part${h.parts > 1 ? 's' : ''})</span><span class="measurements-amount">${h.display}</span></div>`
-    ).join('');
-    const oilRows = oilMeasurements.map(o =>
-      `<div class="measurements-row"><span class="measurements-herb">${o.name} (${o.percentage})</span><span class="measurements-amount">${o.oz} oz / ${o.cups} cups</span></div>`
-    ).join('');
-    const isLevo = (state.selections['infusion-method'] || '').toLowerCase().includes('levo');
-    instrHtml += `
-      <div class="measurements-box">
-        <div class="measurements-box-title">${isLevo ? 'Full Levo Batch (1 liter / 34 oz)' : 'Batch Measurements'}</div>
-        <div class="measurements-grid">
-          <div>
-            <div class="measurements-col-title">Herbs</div>${herbRows}
-            <div class="measurements-note">1 part = 3 tablespoons of dried herb</div>
-          </div>
-          <div>
-            <div class="measurements-col-title">Carrier Oils</div>${oilRows}
-            <div class="measurements-note">Total oil = ${isLevo ? '34 oz to fill the Levo reservoir' : 'scale to your batch size'}</div>
-          </div>
-        </div>
-        ${isLevo ? `<div class="measurements-note" style="margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid rgba(201,168,76,0.2);">✦ Set Levo to 115°F on the herb/low setting · Infuse 8–10 hours overnight · Dried herbs only · Shelf life 3–6 months</div>` : ''}
-      </div>`;
-  } else if (isBath) {
-    const herbRows = (f.herbs || []).map(h =>
-      `<div class="measurements-row"><span class="measurements-herb">${h.name}</span><span class="measurements-amount">${h.amount} tbsp</span></div>`
-    ).join('');
-    instrHtml += `
-      <div class="measurements-box">
-        <div class="measurements-box-title">Per Bath — Suggested Amounts</div>
-        <div class="measurements-single">
-          <div class="measurements-col-title">Herbs</div>${herbRows}
-          <div class="measurements-note">Combine herbs. Use 1/4 to 1/2 cup of the blend per bath. Place in a muslin bag or steep in a pot of water first, then add to the bath.</div>
-        </div>
-      </div>`;
-  } else {
-    const fmt = f.formulaTypeName || '';
-    const isYoni = fmt.includes('yoni');
-    const isFacial = fmt.includes('facial');
-    const herbRows = (f.herbs || []).map(h =>
-      `<div class="measurements-row"><span class="measurements-herb">${h.name}</span><span class="measurements-amount">${h.amount} tbsp</span></div>`
-    ).join('');
-    let steamNote = '';
-    if (isFacial) steamNote = 'Add 1–2 tablespoons of the blend to a bowl of just-boiled water. Steam face 5–10 minutes at a comfortable distance. Keep eyes closed.';
-    else if (isYoni) steamNote = 'Add 1/2 to 1 cup of the blend to a yoni seat basin. Pour just-simmered water (not boiling) over the herbs. Test the temperature before sitting. Steam 20–30 minutes.';
-    else steamNote = 'Add 1/2 cup of the blend to a large pot of simmering water. Use a steam tent (towel over head and pot) for 10–20 minutes.';
-    instrHtml += `
-      <div class="measurements-box">
-        <div class="measurements-box-title">Per Session — Amounts</div>
-        <div class="measurements-single">
-          <div class="measurements-col-title">Herbs per session</div>${herbRows}
-          <div class="measurements-note">${steamNote}</div>
-        </div>
-      </div>`;
-  }
-
-  document.getElementById('instructions').innerHTML = instrHtml;
-  document.getElementById('ritualNote').textContent = f.ritualNote || '';
-
-  if (f.cautions) {
-    document.getElementById('cautionsSection').style.display = 'block';
-    document.getElementById('cautionsNote').textContent = f.cautions;
-  } else {
-    document.getElementById('cautionsSection').style.display = 'none';
-  }
-
-  if (f.compass) {
-    const dir = f.compass.direction || 'Nourish';
-    const compassColors = {
-      'Connect': { bg: '#E1F5EE', dot: '#1D9E75', text: '#085041' },
-      'Shine':   { bg: '#FAEEDA', dot: '#BA7517', text: '#633806' },
-      'Nourish': { bg: '#EEEDFE', dot: '#7F77DD', text: '#26215C' },
-      'Release': { bg: '#FAECE7', dot: '#D85A30', text: '#4A1B0C' },
-    };
-    const c = compassColors[dir] || compassColors['Nourish'];
-    document.getElementById('compassHeader').style.background = c.bg;
-    document.getElementById('compassIcon').style.background = c.dot;
-    document.getElementById('compassDirection').innerHTML = `
-      <div class="compass-direction-badge" style="background:${c.bg}">
-        <div class="compass-dot" style="background:${c.dot}"></div>
-        <span class="compass-direction-name" style="color:${c.text}">${dir}</span>
-      </div>
-      <p class="compass-why">${f.compass.why}</p>
-      <div class="compass-protocol">
-        <div class="compass-protocol-label" style="color:${c.dot}">In session</div>
-        <p class="compass-protocol-text">${f.compass.protocol}</p>
-      </div>`;
-  }
-
-  const output = document.getElementById('formulaOutput');
-  output.classList.add('visible');
-  output.scrollIntoView({ behavior: 'smooth', block: 'start' });
+function compass(dir) {
+  const points = { Connect: [60, 14], Shine: [106, 60], Nourish: [60, 106], Release: [14, 60], Expand: [60, 60] };
+  return `<svg class="rose" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Compass: ${esc(dir)}">
+    <circle cx="60" cy="60" r="46" fill="none" stroke="#2F4A38"/><path d="M60 14L67 53 106 60 67 67 60 106 53 67 14 60 53 53Z" fill="none" stroke="#2F4A38"/>
+    ${Object.entries(points).map(([d, [x, y]]) => `<circle cx="${x}" cy="${y}" r="${d === dir ? 10 : 4}" fill="${d === dir ? '#601010' : '#D9C7A1'}"/>`).join('')}</svg>`;
 }
 
-function resetAll() {
-  Object.keys(state.selections).forEach(k => delete state.selections[k]);
-  document.querySelectorAll('.option-pill.selected').forEach(p => p.classList.remove('selected'));
-  document.querySelectorAll('#sensitivityGrid input[type="checkbox"]').forEach(c => { c.checked = false; });
-  document.querySelectorAll('.sensitivity-check').forEach(l => l.classList.remove('selected'));
-  document.getElementById('clientConcern').value = '';
-  ['infusion-method-block','steam-sensitivity-block','congestion-block','cycle-phase-block','bath-intention-block'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = 'none';
-  });
-  document.getElementById('formulaOutput').classList.remove('visible');
-  document.getElementById('errorState').style.display = 'none';
-  document.getElementById('loadingState').style.display = 'none';
-  const btn = document.getElementById('generateBtn');
-  if (btn) btn.disabled = false;
-  goToStep(1);
+function render(f) {
+  const list = (tag, items) => `<${tag}>${items.map(i => `<li>${esc(i)}</li>`).join('')}</${tag}>`;
+  const block = (title, inner) => `<div class="block"><h3>${title}</h3>${inner}</div>`;
+  const herbRows = f.herbs.map(h => `<div class="row"><div class="job">${esc(h.job)}</div>
+    <div><div class="herbname">${esc(h.name)}</div><div class="latin">${esc(h.latin)}</div><div>${esc(h.why)}</div>${h.mono ? '' : '<span class="nomono">no monograph yet</span>'}</div>
+    <div class="amt">${h.job === 'Spark' ? 'pinch' : esc(h.parts) + (h.parts === 1 ? ' part' : ' parts')}</div></div>`).join('');
+  const oilRows = f.carriers.map(c => `<div class="row"><div class="job">Carrier</div>
+    <div><div class="herbname">${esc(c.name)}</div><div class="latin">${esc(c.latin)}</div><div>${esc(c.why)}</div></div>
+    <div class="amt">${esc(c.percent)}%</div></div>`).join('');
+
+  $('#result').innerHTML = `<article class="card result">
+      <p class="badge sc">${esc(f.formatLabel)}</p><h2>${esc(f.name)}</h2><p class="sub">${esc(f.subtitle)}</p>
+      ${compass(f.direction)}
+      <div class="dir sc">${esc(f.direction)}</div><div class="elem">${esc(f.element)}</div>
+      <p>${esc(f.directionWhy)}</p>
+      ${block('What was read', `<p>${esc(f.reading)}</p>`)}
+      ${block('The team', herbRows + oilRows)}
+      ${block('Doorway', `<p>${esc(f.doorway)}</p>`)}
+      <div class="checkbox"><h3>Check first</h3>${list('ul', f.check)}</div>
+      ${block('How to make it', list('ol', f.steps)
+        + (f.batch.length ? `<table>${f.batch.map(b => `<tr><td>${esc(b.item)}</td><td>${esc(b.amount)}</td></tr>`).join('')}</table><p class="hint" style="margin-top:8px">${esc(f.batchNote)}</p>` : '')
+        + `<p><strong>Shelf life:</strong> ${esc(f.shelfLife)}</p>`)}
+      ${block('Label', `<div class="label">${f.label.map(esc).join('<br>')}</div>`)}
+      ${block('Scent and intention', `<p>${esc(f.aroma)}</p><p><em>${esc(f.ritual)}</em></p>`)}
+      <p class="compare">Compare this with your own formula.<br>You’re the practitioner.</p>
+      ${f.leftOut.length ? `<details><summary>Herbs taken off the shelf for this person (${f.leftOut.length})</summary>${list('ul', f.leftOut.map(x => `${x.name}: ${x.why}`))}</details>` : ''}
+    </article>
+    <div class="nav"><button type="button" class="btn ghost" id="revise">Change answers</button><button type="button" class="btn ghost" onclick="window.print()">Print</button><button type="button" class="btn main" onclick="location.reload()">New client</button></div>`;
+
+  $$('[data-step]').forEach(s => s.hidden = true);
+  $('#steps').hidden = true;
+  $('#result').hidden = false;
+  $('#revise').addEventListener('click', () => { $('#result').hidden = true; $('#steps').hidden = false; show(1); });
+  window.scrollTo(0, 0);
 }
+
+show(1);
 </script>
 </body>
 </html>
